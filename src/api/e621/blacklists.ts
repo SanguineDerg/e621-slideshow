@@ -1,4 +1,4 @@
-import { Post } from './interfaces/posts';
+import { PostV1 } from './interfaces/posts';
 
 // Copy of e621.net's blacklists.js logic
 
@@ -106,7 +106,7 @@ function intersect<T>(a: T[], b: T[]) {
   return result;
 }
 
-const postMatchesBlacklist = (post: Post, entry: BlacklistEntry) => {
+const postMatchesBlacklist = (post: PostV1, entry: BlacklistEntry) => {
   const scoreTest = rangeComparator(entry.scoreComparison, post.score.total);
   const tags = [
     ...post.tags.artist,
@@ -142,6 +142,6 @@ const postMatchesBlacklist = (post: Post, entry: BlacklistEntry) => {
     && intersect(tags, entry.exclude).length === 0
 }
 
-export const postMatchesBlacklists = (post: Post, entries: BlacklistEntry[]) => {
+export const postMatchesBlacklists = (post: PostV1, entries: BlacklistEntry[]) => {
   return entries.some(entry => postMatchesBlacklist(post, entry));
 }

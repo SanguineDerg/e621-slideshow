@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction, createAsyncThunk, createSelector } from '@reduxjs/toolkit';
 import axios, { AxiosError } from 'axios';
-import { Post } from '../api/e621/interfaces/posts';
+import { PostV1 } from '../api/e621/interfaces/posts';
 import PostAPI, { getPostMediaType } from '../api/e621/posts';
 import { RootState, AppThunk } from '../app/store';
 import { resetUpdateSetStatus, selectWorkingSet } from './setSlice';
@@ -10,7 +10,7 @@ import { FlashDisplayMode, ImageDisplayMode, VideoDisplayMode, selectFlashDispla
 import { optimizeTags } from '../api/e621/tags';
 
 export interface PostsState {
-  posts: {[postId: number]: Post};
+  posts: {[postId: number]: PostV1};
   fetch_order: number[];
   fetch_tags: string;
   fetch_optimized_tags: string;
@@ -43,7 +43,7 @@ interface FetchUserSettings {
 }
 
 const fetchPosts = createAsyncThunk<
-  [Post[], FetchUserSettings],
+  [PostV1[], FetchUserSettings],
   void,
   {
     state: RootState,
@@ -52,7 +52,7 @@ const fetchPosts = createAsyncThunk<
 >(
   'posts/fetchPosts',
   async (_, thunkAPI) => {
-    return PostAPI.getPosts({
+    return PostAPI.getPostsV1({
       tags: selectOptimizedTags(thunkAPI.getState()),
       page: selectPage(thunkAPI.getState()),
     }).then((response) => {
@@ -66,7 +66,7 @@ const fetchPosts = createAsyncThunk<
         videoDisplayMode: videoDisplayMode,
         flashDisplayMode: flashDisplayMode,
       };
-      return [response.data.posts, FetchUserSettings] as [Post[], FetchUserSettings];
+      return [response.data.posts, FetchUserSettings] as [PostV1[], FetchUserSettings];
     }).catch((error: Error | AxiosError) => {
       return thunkAPI.rejectWithValue(error);
     });
