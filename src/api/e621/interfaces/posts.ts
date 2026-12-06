@@ -1,4 +1,4 @@
-export interface Post {
+export interface PostV1 {
   id: number;
   created_at: string;
   updated_at: string;

@@ -1,20 +1,24 @@
 import { DEFAULT_SITE, readUserAccount } from '../../slices/accountsSlice';
 import { VideoDisplayType, readImageDisplaySize, readVideoDisplaySize, readVideoDisplayType } from '../../slices/settingsSlice';
 import { e621 } from './config';
-import { Post } from './interfaces/posts';
+import { PostV1 } from './interfaces/posts';
 
 const PostAPI = {
   // Fetch list of posts
-  getPosts: (options: {
+  getPostsV1: (options: {
     limit?: number;
     tags?: string;
     page?: number | string;
   } = {}) => {
-    return e621.get<{posts: Post[]}>('/posts.json', {params: options});
+    const params = {
+      ...options,
+      v1: "true"
+    };
+    return e621.get<{posts: PostV1[]}>('/posts.json', {params});
   }
 }
 
-export const getPostMediaType = (post: Post) => {
+export const getPostMediaType = (post: PostV1) => {
   switch (post.file.ext) {
     case 'jpg':
     case 'png':
@@ -45,7 +49,7 @@ const absoluteUrlForCurrentSite = (relativeUrl: string) => {
   return new URL(relativeUrl, imageSite).href;
 }
 
-export const getPostImageUrl = (post: Post) => {
+export const getPostImageUrl = (post: PostV1) => {
   const imageDisplaySize = readImageDisplaySize();
   switch (imageDisplaySize) {
     case 'sample':
@@ -56,7 +60,7 @@ export const getPostImageUrl = (post: Post) => {
   }
 }
 
-const getPostImageBypassUrl = (post: Post) => {
+const getPostImageBypassUrl = (post: PostV1) => {
   const imageDisplaySize = readImageDisplaySize();
   const md5 = post.file.md5;
   switch (imageDisplaySize) {
@@ -79,7 +83,7 @@ const getVideoTypeIndex = (type: VideoDisplayType) => {
   }
 }
 
-export const getPostVideoUrl = (post: Post) => {
+export const getPostVideoUrl = (post: PostV1) => {
   if (post.file.url === null) return absoluteUrlForCurrentSite(getPostVideoBypassUrl(post));
   const videoDisplaySize = readVideoDisplaySize();
   const videoTypeIndex = getVideoTypeIndex(readVideoDisplayType());
@@ -109,7 +113,7 @@ export const getPostVideoUrl = (post: Post) => {
   }
 }
 
-const getPostVideoBypassUrl = (post: Post) => {
+const getPostVideoBypassUrl = (post: PostV1) => {
   const videoDisplaySize = readVideoDisplaySize();
   const md5 = post.file.md5;
   const videoDisplayType = readVideoDisplayType();
@@ -126,12 +130,12 @@ const getPostVideoBypassUrl = (post: Post) => {
   }
 }
 
-export const getPostVideoPreviewUrl = (post: Post) => {
+export const getPostVideoPreviewUrl = (post: PostV1) => {
   if (post.sample.url === null) return absoluteUrlForCurrentSite(getPostVideoPreviewBypassUrl(post));
   return absoluteUrlForCurrentSite(post.sample.url);
 }
 
-const getPostVideoPreviewBypassUrl = (post: Post) => {
+const getPostVideoPreviewBypassUrl = (post: PostV1) => {
   const md5 = post.file.md5;
   return `/data/sample/${md5.substring(0, 2)}/${md5.substring(2, 4)}/${md5}.jpg`;
 }
